@@ -14,6 +14,9 @@ const QuizState = {
   totalQuizzes: null, // total number of quizzes for the category
 };
 
+const QUIZ_IMAGE_CACHE = "code-aeb-quiz-images-v1";
+let quizStartInProgress = false;
+
 /*************************
  * UTILS
  *************************/
@@ -220,7 +223,17 @@ function getResultsSummary() {
 /*************************
  * PAGE NAVIGATION
  *************************/
-function goToQuizPage() {
+async function goToQuizPage() {
+  if (quizStartInProgress) return;
+  quizStartInProgress = true;
+
+  try {
+    await ensureQuizImagesCached();
+  } catch (error) {
+    console.error("Failed to download quiz images:", error);
+    window.alert("تعذر تنزيل الصور. سيتم بدء الاختبار عبر الإنترنت.");
+  }
+
   sessionStorage.setItem(
     "currentQuiz",
     JSON.stringify({
@@ -233,6 +246,55 @@ function goToQuizPage() {
     })
   );
   window.location.href = "quiz.html";
+}
+
+async function ensureQuizImagesCached() {
+  if (!("caches" in window)) {
+    throw new Error("Cache Storage is unavailable.");
+  }
+
+  const imageUrls = [...new Set(
+    QuizState.questions.map((question) => new URL(question.image, document.baseURI).href)
+  )];
+  const cachedImages = await Promise.all(imageUrls.map((url) => caches.match(url)));
+  const missingImages = imageUrls.filter((_, index) => !cachedImages[index]);
+
+  if (
+    missingImages.length === 0 ||
+    !window.confirm(
+      `صور هذا الاختبار غير محفوظة على الجهاز (${missingImages.length}). هل تريد تنزيلها الآن؟ اضغط إلغاء لبدء الاختبار عبر الإنترنت.`
+    )
+  ) {
+    return;
+  }
+
+  const cache = await caches.open(QUIZ_IMAGE_CACHE);
+  const status = document.createElement("div");
+  status.id = "quiz-image-download-status";
+  status.dir = "rtl";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  status.style.cssText =
+    "position:fixed;z-index:10000;bottom:1rem;right:1rem;left:1rem;max-width:520px;margin:auto;padding:.75rem 1rem;border:1px solid #444;border-top:3px solid #d12f3c;border-radius:.75rem;background:#191919;color:#fff;text-align:center;box-shadow:0 8px 25px rgba(0,0,0,.25);";
+  document.body.appendChild(status);
+  status.textContent = `جارٍ تنزيل الصور: 0/${missingImages.length}`;
+
+  try {
+    for (let index = 0; index < missingImages.length; index++) {
+      const url = missingImages[index];
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Image request failed with status ${response.status}: ${url}`);
+      }
+
+      if (!(await caches.match(url))) {
+        await cache.put(url, response.clone());
+      }
+      status.textContent = `جارٍ تنزيل الصور: ${index + 1}/${missingImages.length}`;
+    }
+  } finally {
+    status.remove();
+  }
 }
 
 function goToResultsPage() {
