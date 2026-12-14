@@ -35,6 +35,8 @@ document.addEventListener("DOMContentLoaded", () => {
     quizNumberEl.textContent = `(${quizNumber}/${totalQuizzes})`;
     quizNumberEl.style.display = "inline";
   }
+
+  renderPracticeCategoryStats();
 });
 
 /*************************
@@ -43,8 +45,68 @@ document.addEventListener("DOMContentLoaded", () => {
 function renderScore() {
   const total = resultsData.length;
   const correct = resultsData.filter((r) => r.isCorrect).length;
-  const scoreEl = document.getElementById("score");
+  const scoreEl = document.getElementById("score-value");
   if (scoreEl) scoreEl.textContent = `النتيجة: ${total} / ${correct}`;
+}
+
+function renderPracticeCategoryStats() {
+  const currentQuiz = JSON.parse(sessionStorage.getItem("currentQuiz") || "null");
+  if (!currentQuiz || currentQuiz.quizType !== "practice" ||
+      !Array.isArray(currentQuiz.questions) || !Array.isArray(currentQuiz.categories)) {
+    return;
+  }
+
+  const correctByQuestionId = new Map(
+    resultsData.map((result) => [result.questionId, result.isCorrect])
+  );
+  const statsByCategoryId = new Map();
+
+  currentQuiz.questions.forEach((question) => {
+    (question.categories || []).forEach((categoryId) => {
+      const stats = statsByCategoryId.get(categoryId) || { correct: 0, total: 0 };
+      stats.total++;
+      if (correctByQuestionId.get(question.id) === true) stats.correct++;
+      statsByCategoryId.set(categoryId, stats);
+    });
+  });
+
+  const stats = currentQuiz.categories
+    .filter((category) => statsByCategoryId.has(category.id))
+    .map((category) => {
+      const categoryStats = statsByCategoryId.get(category.id);
+      return {
+        name: category.name,
+        correct: categoryStats.correct,
+        total: categoryStats.total,
+        percentage: Math.round((categoryStats.correct / categoryStats.total) * 100),
+        meetsThreshold: categoryStats.correct / categoryStats.total >= 0.8,
+      };
+    });
+
+  if (stats.length === 0) return;
+
+  const list = document.getElementById("category-stats-list");
+  const button = document.getElementById("category-stats-button");
+  const modalElement = document.getElementById("category-stats-modal");
+  if (!list || !button || !modalElement) return;
+
+  stats.forEach((category) => {
+    const row = document.createElement("li");
+    row.className = "list-group-item category-stat-row d-flex justify-content-between align-items-center";
+
+    const name = document.createElement("span");
+    name.textContent = category.name;
+
+    const score = document.createElement("span");
+    score.className = category.meetsThreshold ? "text-success fw-bold" : "text-danger fw-bold";
+    score.textContent = `${category.correct}/${category.total} ${category.percentage}%`;
+
+    row.append(name, score);
+    list.appendChild(row);
+  });
+
+  button.hidden = false;
+  bootstrap.Modal.getOrCreateInstance(modalElement).show();
 }
 
 /*************************

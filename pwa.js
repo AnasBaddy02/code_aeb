@@ -3,6 +3,10 @@ const PWA_UPDATE_KEY = "code-aeb-update-available";
 let deferredInstallPrompt = null;
 let waitingWorker = null;
 
+function isIndexPage() {
+  return Boolean(document.getElementById("categories-container"));
+}
+
 function createPwaNotice() {
   if (document.getElementById("pwa-notice")) return;
 
@@ -31,9 +35,16 @@ function createPwaNotice() {
   updateButton.textContent = "تحديث الآن";
   updateButton.style.display = "none";
 
-  actions.append(installButton, updateButton);
+  const closeButton = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.className = "btn-close btn-close-white";
+  closeButton.setAttribute("aria-label", "إغلاق");
+
+  actions.append(installButton, updateButton, closeButton);
   notice.append(text, actions);
   document.body.appendChild(notice);
+
+  closeButton.addEventListener("click", hidePwaNotice);
 
   installButton.addEventListener("click", async () => {
     if (!deferredInstallPrompt) return;
@@ -51,6 +62,8 @@ function createPwaNotice() {
 }
 
 function showPwaNotice(message) {
+  if (!isIndexPage()) return;
+
   createPwaNotice();
   const notice = document.getElementById("pwa-notice");
   const text = document.getElementById("pwa-notice-text");
@@ -64,6 +77,8 @@ function hidePwaNotice() {
 }
 
 window.addEventListener("beforeinstallprompt", (event) => {
+  if (!isIndexPage()) return;
+
   event.preventDefault();
   deferredInstallPrompt = event;
   createPwaNotice();
@@ -83,7 +98,7 @@ if ("serviceWorker" in navigator) {
     try {
       const registration = await navigator.serviceWorker.register("./sw.js");
 
-      if (registration.waiting) {
+      if (registration.waiting && isIndexPage()) {
         waitingWorker = registration.waiting;
         createPwaNotice();
         document.getElementById("pwa-update-button").style.display = "inline-block";
@@ -95,7 +110,7 @@ if ("serviceWorker" in navigator) {
         if (!worker) return;
 
         worker.addEventListener("statechange", () => {
-          if (worker.state === "installed" && navigator.serviceWorker.controller) {
+          if (worker.state === "installed" && navigator.serviceWorker.controller && isIndexPage()) {
             waitingWorker = worker;
             createPwaNotice();
             document.getElementById("pwa-update-button").style.display = "inline-block";

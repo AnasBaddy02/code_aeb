@@ -80,6 +80,31 @@
             text-align: center;
             padding: 1.5rem;
             border-radius: 12px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        #score-value,
+        #category-stats-button {
+            white-space: nowrap;
+        }
+
+        .category-stat-row {
+            background: rgba(15, 52, 96, 0.95);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .category-stats-modal .modal-content {
+            background: linear-gradient(135deg, #0f3460 0%, #1a5f7a 100%);
+            color: white;
+        }
+
+        .category-stats-modal .modal-header {
+            border-bottom-color: rgba(255, 255, 255, 0.15);
         }
 
         /* Results list */
@@ -354,7 +379,11 @@
         <div class="questions-panel">
             <!-- SCORE -->
             <div id="score" class="card">
-                النتيجة: 0 / 0
+                <span id="score-value">النتيجة: 0 / 0</span>
+                <button id="category-stats-button" class="btn btn-outline-light btn-sm" type="button"
+                    data-bs-toggle="modal" data-bs-target="#category-stats-modal" hidden>
+                    إحصائيات المحاور
+                </button>
             </div>
 
             <!-- QUESTION LIST -->
@@ -378,6 +407,22 @@
 
     </div>
 
+    <div class="modal fade category-stats-modal" id="category-stats-modal" tabindex="-1"
+        aria-labelledby="category-stats-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="category-stats-title">إحصائيات المحاور</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="إغلاق"></button>
+                </div>
+                <div class="modal-body">
+                    <ul id="category-stats-list" class="list-group list-group-flush"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer>
         <div
@@ -391,6 +436,7 @@
     </footer>
 
     <!-- JS -->
+    <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="results.js"></script>
     <script src="pwa.js"></script>
 

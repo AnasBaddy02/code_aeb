@@ -225,6 +225,7 @@ function goToQuizPage() {
     "currentQuiz",
     JSON.stringify({
       questions: QuizState.questions,
+      categories: QuizState.allCategories,
       quizType: QuizState.quizType,
       categoryName: QuizState.categoryName,
       quizNumber: QuizState.quizNumber,
