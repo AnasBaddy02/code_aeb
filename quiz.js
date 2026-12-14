@@ -16,6 +16,7 @@ const QuizState = {
 
 const QUIZ_IMAGE_CACHE = "code-aeb-quiz-images-v1";
 let quizStartInProgress = false;
+let imageDownloadInProgress = false;
 
 /*************************
  * UTILS
@@ -62,6 +63,8 @@ function resetQuiz() {
 }
 
 function startPracticeQuiz() {
+  if (quizStartInProgress || imageDownloadInProgress) return;
+
   QuizState.quizType = "practice";
   QuizState.categoryName = "تلقائي";
 
@@ -78,6 +81,8 @@ function startPracticeQuiz() {
 }
 
 function startCategoryQuiz(questionsSubset, categoryName, quizNumber = null, totalQuizzes = null) {
+  if (quizStartInProgress || imageDownloadInProgress) return;
+
   QuizState.quizType = "category";
   QuizState.categoryName = categoryName;
   QuizState.questions = questionsSubset;
@@ -224,11 +229,11 @@ function getResultsSummary() {
  * PAGE NAVIGATION
  *************************/
 async function goToQuizPage() {
-  if (quizStartInProgress) return;
+  if (quizStartInProgress || imageDownloadInProgress) return;
   quizStartInProgress = true;
 
   try {
-    await ensureQuizImagesCached();
+    await ensureQuizImagesCached(QuizState.questions, "لهذا الاختبار");
   } catch (error) {
     console.error("Failed to download quiz images:", error);
     window.alert("تعذر تنزيل الصور. سيتم بدء الاختبار عبر الإنترنت.");
@@ -248,25 +253,29 @@ async function goToQuizPage() {
   window.location.href = "quiz.html";
 }
 
-async function ensureQuizImagesCached() {
+function getQuestionImageUrls(questions) {
+  return [...new Set(
+    questions.map((question) => new URL(question.image, document.baseURI).href)
+  )];
+}
+
+async function getMissingQuestionImageUrls(questions) {
   if (!("caches" in window)) {
     throw new Error("Cache Storage is unavailable.");
   }
 
-  const imageUrls = [...new Set(
-    QuizState.questions.map((question) => new URL(question.image, document.baseURI).href)
-  )];
+  const imageUrls = getQuestionImageUrls(questions);
   const cachedImages = await Promise.all(imageUrls.map((url) => caches.match(url)));
-  const missingImages = imageUrls.filter((_, index) => !cachedImages[index]);
+  return imageUrls.filter((_, index) => !cachedImages[index]);
+}
 
-  if (
-    missingImages.length === 0 ||
-    !window.confirm(
-      `صور هذا الاختبار غير محفوظة على الجهاز (${missingImages.length}). هل تريد تنزيلها الآن؟ اضغط إلغاء لبدء الاختبار عبر الإنترنت.`
-    )
-  ) {
-    return;
-  }
+async function ensureQuizImagesCached(questions, scope, confirmBeforeDownload = true) {
+  const missingImages = await getMissingQuestionImageUrls(questions);
+
+  if (missingImages.length === 0) return "cached";
+  if (confirmBeforeDownload && !window.confirm(
+    `هناك ${missingImages.length} صورة غير محفوظة ${scope}. هل تريد تنزيلها الآن؟ اضغط إلغاء للمتابعة عبر الإنترنت.`
+  )) return "declined";
 
   const cache = await caches.open(QUIZ_IMAGE_CACHE);
   const status = document.createElement("div");
@@ -294,6 +303,94 @@ async function ensureQuizImagesCached() {
     }
   } finally {
     status.remove();
+  }
+
+  return "downloaded";
+}
+
+async function downloadAllQuestionImages() {
+  if (quizStartInProgress || imageDownloadInProgress) return;
+
+  const modalElement = document.getElementById("imageDownloadModal");
+  const container = document.getElementById("imageDownloadCategories");
+  container.textContent = "جارٍ فحص الصور المحفوظة...";
+  const modal = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
+  modal.show();
+
+  try {
+    await renderImageDownloadCategories();
+  } catch (error) {
+    console.error("Failed to check cached quiz images:", error);
+    container.textContent = "تعذر فحص الصور المحفوظة. تحقق من المتصفح وحاول مرة أخرى.";
+  }
+}
+
+async function renderImageDownloadCategories() {
+  const container = document.getElementById("imageDownloadCategories");
+  const categories = await Promise.all(QuizState.allCategories.map(async (category) => {
+    const questions = QuizState.allQuestions.filter((question) =>
+      question.categories.includes(category.id)
+    );
+    const missingImages = await getMissingQuestionImageUrls(questions);
+    return { category, questions, missingImages };
+  }));
+  const availableCategories = categories.filter(({ missingImages }) => missingImages.length > 0);
+
+  container.replaceChildren();
+  if (availableCategories.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "image-download-empty";
+    emptyMessage.textContent = "صور جميع المحاور محفوظة بالفعل.";
+    container.appendChild(emptyMessage);
+    return;
+  }
+
+  availableCategories.forEach(({ category, questions, missingImages }) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn image-download-category-btn";
+    button.disabled = imageDownloadInProgress;
+
+    const name = document.createElement("span");
+    name.textContent = category.name;
+    const count = document.createElement("span");
+    count.className = "image-download-count";
+    count.textContent = `${missingImages.length} صورة غير محفوظة`;
+    button.append(name, count);
+    button.addEventListener("click", () => downloadCategoryImages(category, questions));
+    container.appendChild(button);
+  });
+}
+
+async function downloadCategoryImages(category, questions) {
+  if (quizStartInProgress || imageDownloadInProgress) return;
+
+  imageDownloadInProgress = true;
+  const downloadButton = document.getElementById("download-all-images-button");
+  if (downloadButton) downloadButton.disabled = true;
+  document.querySelectorAll(".practice-btn, .category-btn, .series-btn")
+    .forEach((startButton) => { startButton.disabled = true; });
+  document.querySelectorAll(".image-download-category-btn")
+    .forEach((button) => { button.disabled = true; });
+
+  try {
+    await ensureQuizImagesCached(questions, `لمحور ${category.name}`, false);
+  } catch (error) {
+    console.error(`Failed to download images for category ${category.name}:`, error);
+    window.alert("تعذر تنزيل الصور. تحقق من اتصال الإنترنت وحاول مرة أخرى.");
+  } finally {
+    imageDownloadInProgress = false;
+    if (downloadButton) downloadButton.disabled = false;
+    document.querySelectorAll(".practice-btn, .category-btn, .series-btn")
+      .forEach((startButton) => { startButton.disabled = false; });
+
+    try {
+      await renderImageDownloadCategories();
+    } catch (error) {
+      console.error("Failed to refresh image download categories:", error);
+      document.getElementById("imageDownloadCategories").textContent =
+        "تعذر تحديث قائمة المحاور. أغلق النافذة وافتحها مجددًا.";
+    }
   }
 }
 

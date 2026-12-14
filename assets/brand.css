@@ -121,6 +121,70 @@ body {
     backdrop-filter: none;
 }
 
+.index-page .index-download-footer {
+    margin-top: 1.5rem;
+    padding: 1rem 0;
+    background: #1d1d1d;
+    border-top: 3px solid var(--brand-red);
+}
+
+.index-page .download-images-btn {
+    background: var(--brand-red);
+    color: #fff;
+}
+
+.index-page .download-images-btn:hover {
+    background: var(--brand-red-dark);
+    color: #fff;
+}
+
+.index-page .download-images-btn:disabled {
+    opacity: 0.65;
+}
+
+.index-page .download-images-note {
+    margin: 0.5rem 0 0;
+    color: #bdbdbd;
+    font-size: 0.85rem;
+}
+
+.index-page .image-download-category-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--brand-border);
+    border-inline-start: 4px solid var(--brand-red);
+    background: #2b2b2b;
+    color: #fff;
+    text-align: right;
+}
+
+.index-page .image-download-category-btn:hover:not(:disabled) {
+    border-color: var(--brand-red);
+    background: #353535;
+    color: #fff;
+}
+
+.index-page .image-download-category-btn:disabled {
+    opacity: 0.65;
+}
+
+.index-page .image-download-count {
+    flex-shrink: 0;
+    color: #ddd;
+    font-size: 0.85rem;
+}
+
+.index-page .image-download-empty {
+    margin: 0;
+    color: #ddd;
+    text-align: center;
+}
+
 .index-page .section-title::after {
     display: block;
     width: 3.5rem;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'code-aeb-pwa-v1.0.12';
+const CACHE_NAME = 'code-aeb-pwa-v1.0.14';
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);

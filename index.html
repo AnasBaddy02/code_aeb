@@ -273,6 +273,30 @@
 
   </main>
 
+  <footer class="index-download-footer">
+    <div class="container text-center">
+      <button id="download-all-images-button" class="btn download-images-btn" type="button"
+        onclick="downloadAllQuestionImages()" disabled>
+        تنزيل جميع صور الاختبارات
+      </button>
+      <p class="download-images-note">اختر محورًا لتنزيل صوره للاستخدام دون اتصال. إجمالي الصور حوالي 308 م.ب.</p>
+    </div>
+  </footer>
+
+  <div class="modal fade" id="imageDownloadModal" tabindex="-1" aria-labelledby="imageDownloadModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="imageDownloadModalLabel">اختر محورًا لتنزيل صوره</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+        </div>
+        <div class="modal-body" id="imageDownloadCategories" aria-live="polite">
+          <p class="image-download-empty">جارٍ فحص الصور المحفوظة...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Series Selection Modal -->
   <div class="modal fade" id="seriesModal" tabindex="-1" aria-labelledby="seriesModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -355,6 +379,9 @@
           container.appendChild(btn);
         }
       });
+
+      const downloadButton = document.getElementById("download-all-images-button");
+      if (downloadButton) downloadButton.disabled = false;
     }
 
     function showSeriesModal(categoryName, chunks) {
