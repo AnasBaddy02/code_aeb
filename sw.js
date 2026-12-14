@@ -1,4 +1,4 @@
-const CACHE_NAME = 'code-aeb-pwa-v1.0.4';
+const CACHE_NAME = 'code-aeb-pwa-v1.0.7';
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
@@ -13,6 +13,9 @@ self.addEventListener('install', (event) => {
       './categories.json',
       './questions.json',
       './manifest.json',
+      './assets/brand.css',
+      './assets/logo_AEB.png',
+      './assets/logo_AEB_White.png',
       './icons/icon-192.png',
       './icons/icon-512.png',
       './assets/vendor/bootstrap/bootstrap.rtl.min.css',

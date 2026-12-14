@@ -13,7 +13,7 @@ function createPwaNotice() {
   const notice = document.createElement("div");
   notice.id = "pwa-notice";
   notice.dir = "rtl";
-  notice.style.cssText = "position:fixed;z-index:9999;bottom:1rem;right:1rem;left:1rem;max-width:520px;margin:auto;padding:.75rem 1rem;border-radius:.75rem;background:#0f3460;color:#fff;box-shadow:0 8px 25px rgba(0,0,0,.35);display:none;align-items:center;justify-content:space-between;gap:.75rem;";
+  notice.style.cssText = "position:fixed;z-index:9999;bottom:1rem;right:1rem;left:1rem;max-width:520px;margin:auto;padding:.75rem 1rem;border:1px solid #444;border-top:3px solid #d12f3c;border-radius:.75rem;background:#191919;color:#fff;box-shadow:0 8px 25px rgba(0,0,0,.25);display:none;align-items:center;justify-content:space-between;gap:.75rem;";
 
   const text = document.createElement("span");
   text.id = "pwa-notice-text";
@@ -24,14 +24,14 @@ function createPwaNotice() {
   const installButton = document.createElement("button");
   installButton.id = "pwa-install-button";
   installButton.type = "button";
-  installButton.className = "btn btn-success btn-sm";
+  installButton.className = "btn btn-danger btn-sm";
   installButton.textContent = "تثبيت التطبيق";
   installButton.style.display = "none";
 
   const updateButton = document.createElement("button");
   updateButton.id = "pwa-update-button";
   updateButton.type = "button";
-  updateButton.className = "btn btn-primary btn-sm";
+  updateButton.className = "btn btn-danger btn-sm";
   updateButton.textContent = "تحديث الآن";
   updateButton.style.display = "none";
 

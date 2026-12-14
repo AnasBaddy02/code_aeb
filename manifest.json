@@ -1,15 +1,15 @@
 {
-  "name": "اختبارات تعليم السياقة",
-  "short_name": "اختبارات السياقة",
-  "description": "تطبيق تدريبي لاختبار رخصة السياقة بالصور والمحاور المختلفة",
+  "name": "AUTO ECOLE BADDY - سيارة التعليم بادي",
+  "short_name": "A.E. BADDY",
+  "description": "تطبيق سيارة التعليم بادي للتدرب على اختبار رخصة السياقة",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#1a1a2e",
-  "theme_color": "#16213e",
+  "background_color": "#151515",
+  "theme_color": "#191919",
   "icons": [
     {
       "src": "icons/icon-192.png",

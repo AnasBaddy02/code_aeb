@@ -3,9 +3,9 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>اختبارات تعليم السياقة</title>
+  <title>AUTO ECOLE BADDY | سيارة التعليم بادي</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#16213e">
+  <meta name="theme-color" content="#191919">
   <link rel="manifest" href="manifest.json">
 
   <!-- Bootstrap RTL -->
@@ -207,16 +207,22 @@
       }
     }
   </style>
+  <link href="assets/brand.css" rel="stylesheet">
 </head>
 
-<body>
+<body class="index-page">
 
   <!-- Header -->
-  <nav class="navbar navbar-dark bg-primary">
+  <nav class="navbar brand-navbar">
     <div class="container">
-      <span class="navbar-brand mb-0">
-        🚗 اختبارات تعليم السياقة
-      </span>
+      <div class="brand-header">
+        <img class="brand-logo brand-logo-on-dark" src="assets/logo_AEB_White.png"
+          alt="AUTO ECOLE BADDY - سيارة التعليم بادي">
+        <div class="brand-copy">
+          <span class="brand-name-en" dir="ltr">AUTO ECOLE BADDY</span>
+          <span class="brand-name-ar">سيارة التعليم بادي</span>
+        </div>
+      </div>
     </div>
   </nav>
 
@@ -226,7 +232,7 @@
     <div class="practice-section">
       <div class="practice-card">
         <div class="card-body">
-          <h2 class="practice-title">🎯 اختبار تدريبي</h2>
+          <h2 class="practice-title">اختبار تدريبي</h2>
           <p class="text-light mb-3">40 سؤال عشوائي من جميع المحاور</p>
           <button class="btn practice-btn" onclick="startPracticeQuiz()">
             ابدأ الاختبار التدريبي
@@ -237,7 +243,7 @@
 
     <!-- Categories Section -->
     <div class="categories-section">
-      <h2 class="section-title">📚 اختبارات حسب المحور</h2>
+      <h2 class="section-title">اختبارات حسب المحور</h2>
       <div id="categories-container"></div>
     </div>
 
@@ -249,7 +255,7 @@
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="seriesModalLabel">اختر السلسلة</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
         </div>
         <div class="modal-body" id="seriesContainer">
           <!-- Buttons will be generated here -->

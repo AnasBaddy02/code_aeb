@@ -3,9 +3,9 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>النتائج</title>
+    <title>AUTO ECOLE BADDY | النتائج</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#16213e">
+    <meta name="theme-color" content="#191919">
     <link rel="manifest" href="manifest.json">
     <style>
         /* Base styles */
@@ -368,9 +368,10 @@
 
     <!-- Bootstrap RTL -->
     <link href="assets/vendor/bootstrap/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="assets/brand.css" rel="stylesheet">
 </head>
 
-<body>
+<body class="brand-results-page">
 
     <!-- MAIN CONTENT -->
     <div class="main-container">
@@ -425,9 +426,10 @@
 
     <!-- FOOTER -->
     <footer>
-        <div
+        <div class="brand-results-footer"
             style="display: flex; justify-content: center; align-items: center; gap: 2rem; height: 100%; padding: 0 2rem;">
             <button class="footer-btn" onclick="exitResults()">خروج</button>
+            <img class="brand-logo brand-logo-on-dark" src="assets/logo_AEB_White.png" alt="AUTO ECOLE BADDY">
             <div style="display: flex; align-items: center; gap: 0.5rem;">
                 <span id="category-name" style="color: white; font-weight: 600;"></span>
                 <span id="quiz-number" style="color: white; font-weight: 600; display: none;"></span>
