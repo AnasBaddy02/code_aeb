@@ -46,7 +46,13 @@ function renderScore() {
   const total = resultsData.length;
   const correct = resultsData.filter((r) => r.isCorrect).length;
   const scoreEl = document.getElementById("score-value");
-  if (scoreEl) scoreEl.textContent = `النتيجة: ${total} / ${correct}`;
+  if (!scoreEl) return;
+
+  const currentQuiz = JSON.parse(sessionStorage.getItem("currentQuiz") || "null");
+  const score = `النتيجة: ${correct} / ${total}`;
+  const percentage = total > 0 ? Math.round((correct / total) * 100) : 0;
+  const showPercentage = currentQuiz?.quizType === "category" && total < 40;
+  scoreEl.textContent = showPercentage ? `${score} (${percentage}%)` : score;
 }
 
 function renderPracticeCategoryStats() {
