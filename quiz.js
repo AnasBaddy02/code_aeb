@@ -232,13 +232,6 @@ async function goToQuizPage() {
   if (quizStartInProgress || imageDownloadInProgress) return;
   quizStartInProgress = true;
 
-  try {
-    await ensureQuizImagesCached(QuizState.questions, "لهذا الاختبار");
-  } catch (error) {
-    console.error("Failed to download quiz images:", error);
-    window.alert("تعذر تنزيل الصور. سيتم بدء الاختبار عبر الإنترنت.");
-  }
-
   sessionStorage.setItem(
     "currentQuiz",
     JSON.stringify({
@@ -269,13 +262,10 @@ async function getMissingQuestionImageUrls(questions) {
   return imageUrls.filter((_, index) => !cachedImages[index]);
 }
 
-async function ensureQuizImagesCached(questions, scope, confirmBeforeDownload = true) {
+async function downloadMissingQuestionImages(questions) {
   const missingImages = await getMissingQuestionImageUrls(questions);
 
-  if (missingImages.length === 0) return "cached";
-  if (confirmBeforeDownload && !window.confirm(
-    `هناك ${missingImages.length} صورة غير محفوظة ${scope}. هل تريد تنزيلها الآن؟ اضغط إلغاء للمتابعة عبر الإنترنت.`
-  )) return "declined";
+  if (missingImages.length === 0) return;
 
   const cache = await caches.open(QUIZ_IMAGE_CACHE);
   const status = document.createElement("div");
@@ -304,8 +294,6 @@ async function ensureQuizImagesCached(questions, scope, confirmBeforeDownload = 
   } finally {
     status.remove();
   }
-
-  return "downloaded";
 }
 
 async function downloadAllQuestionImages() {
@@ -374,7 +362,7 @@ async function downloadCategoryImages(category, questions) {
     .forEach((button) => { button.disabled = true; });
 
   try {
-    await ensureQuizImagesCached(questions, `لمحور ${category.name}`, false);
+    await downloadMissingQuestionImages(questions);
   } catch (error) {
     console.error(`Failed to download images for category ${category.name}:`, error);
     window.alert("تعذر تنزيل الصور. تحقق من اتصال الإنترنت وحاول مرة أخرى.");
