@@ -66,6 +66,23 @@ body {
     padding-top: 2rem;
 }
 
+.index-page .home-intro {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.index-page .home-intro h1 {
+    margin-bottom: 0.5rem;
+    color: var(--brand-ink);
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    font-weight: 800;
+}
+
+.index-page .home-intro p {
+    margin: 0;
+    color: #bdbdbd;
+}
+
 .index-page .practice-card {
     background: linear-gradient(135deg, #202020, #303030);
     border-inline-start: 6px solid var(--brand-red);
